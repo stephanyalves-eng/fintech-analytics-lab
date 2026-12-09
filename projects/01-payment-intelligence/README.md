@@ -49,4 +49,4 @@ The same seed gives the same `dataset_content_sha256` in the same environment. T
 - S1 is close to unbiased only because the generator randomizes acquirer switching. Real routing is risk-dependent, so the same comparison would be confounded, and a randomized test is needed (Project 03).
 - The generator models no merchant churn, so cohort retention is about 1 by construction (SQL demo only).
 - Accessibility: an automated, partial keyboard smoke test exists (`reports/keyboard_smoke.md`: no keyboard trap, arrow keys move between tabs). A human keyboard pass and a screen-reader pass are still **[TO VERIFY]**. No dark theme.
-- CI is configured (`.github/workflows/ci.yml`) but has not run yet, because the repository has no remote **[TO VERIFY]**.
+- CI is configured and runs the Python checks and pipeline tests in `.github/workflows/ci.yml`.
