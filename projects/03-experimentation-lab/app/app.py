@@ -81,6 +81,16 @@ try:
 except ProtocolLockError as e:
     st.error(f"Protocol lock check failed: {e}")
     st.stop()
+@st.cache_resource(show_spinner="First visit: generating the synthetic experiment scenarios...")
+def _bootstrap() -> bool:
+    from fintech_lab.p3_experiments.cli import ensure_data
+
+    ensure_data()
+    return True
+
+
+if not (DATA_ROOT / scenario / "manifest.json").exists() and "P3_DATA_ROOT" not in os.environ:
+    _bootstrap()
 if not (DATA_ROOT / scenario / "manifest.json").exists():
     st.error(f"Dataset not found for scenario '{scenario}' in {DATA_ROOT}. "
              "Run `python -m fintech_lab.p3_experiments.cli generate`.")  # fmt: skip

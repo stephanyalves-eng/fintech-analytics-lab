@@ -1,0 +1,4 @@
+# Streamlit Community Cloud installs this file. Editable install keeps fintech_lab in src/,
+# so paths resolved from the package (data/, configs, brand assets) point at the repository.
+-r requirements-lock.txt
+-e .

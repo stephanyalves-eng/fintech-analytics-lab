@@ -254,15 +254,26 @@ def _pipeline(a: argparse.Namespace) -> int:
     return 0
 
 
+def ensure_data(p1_data: str | Path = DEFAULT_P1_DATA, out: str | Path = DEFAULT_OUT,
+                workers: int = 1) -> None:
+    """Generate P1 input data and run the P2 pipeline if its artifacts are missing."""
+    from fintech_lab.p1_payments.cli import ensure_data as ensure_p1
+    from fintech_lab.p2_forecasting.config import P2_ROOT
+    from fintech_lab.p2_forecasting.pipeline import artifacts_ready, run_all
+
+    if artifacts_ready(out):
+        return
+    ensure_p1(Path(p1_data), db=None)
+    print("P2 artifacts missing: running the pipeline first")
+    run_all(p1_data, out, P2_ROOT / "configs", REPORTS, workers=workers)
+
+
 def _dashboard(a: argparse.Namespace) -> int:
     import subprocess
 
     from fintech_lab.p2_forecasting.config import P2_ROOT
-    from fintech_lab.p2_forecasting.pipeline import artifacts_ready, run_all
 
-    if not artifacts_ready(a.out):
-        print("P2 artifacts missing: running the pipeline first")
-        run_all(a.p1_data, a.out, P2_ROOT / "configs", REPORTS, workers=a.workers)
+    ensure_data(a.p1_data, a.out, workers=a.workers)
     from fintech_lab.shared.brand import streamlit_theme_args
 
     cmd = [sys.executable, "-m", "streamlit", "run", str(P2_ROOT / "app" / "app.py"),

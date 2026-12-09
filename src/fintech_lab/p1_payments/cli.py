@@ -157,19 +157,25 @@ def _diagnose(a: argparse.Namespace) -> int:
     return 0
 
 
+def ensure_data(data: Path = DEFAULT_DATA, db: Path | None = DEFAULT_DB) -> int:
+    """Generate the default synthetic dataset and build the warehouse if missing (idempotent)."""
+    if not (Path(data) / "manifest.json").exists():
+        _generate(
+            argparse.Namespace(
+                config=None, out=Path(data), seed=None, attempts=None, merchants=None
+            )
+        )
+    if db is not None and not Path(db).exists():
+        return _build(argparse.Namespace(data=Path(data), db=Path(db), skip_checks=False))
+    return 0
+
+
 def _dashboard(a: argparse.Namespace) -> int:
     import subprocess
 
-    if not (Path(a.data) / "manifest.json").exists():
-        _generate(
-            argparse.Namespace(
-                config=None, out=Path(a.data), seed=None, attempts=None, merchants=None
-            )
-        )
-    if not Path(a.db).exists():
-        rc = _build(argparse.Namespace(data=Path(a.data), db=Path(a.db), skip_checks=False))
-        if rc:
-            return rc
+    rc = ensure_data(a.data, a.db)
+    if rc:
+        return rc
     from fintech_lab.shared.brand import streamlit_theme_args
 
     cmd = [

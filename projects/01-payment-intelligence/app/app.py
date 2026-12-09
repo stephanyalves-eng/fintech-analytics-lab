@@ -124,6 +124,15 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+@st.cache_resource(show_spinner="First visit: generating the synthetic dataset and warehouse...")
+def _bootstrap() -> int:
+    from fintech_lab.p1_payments.cli import ensure_data
+
+    return ensure_data()
+
+
+if not DB_PATH.exists() and "P1_DB_PATH" not in os.environ:
+    _bootstrap()
 if not DB_PATH.exists():
     st.error(
         f"Warehouse not found at `{DB_PATH}`. Build it with "

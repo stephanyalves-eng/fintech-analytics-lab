@@ -54,6 +54,7 @@ DESCRIBE = f"""(() => {{
                Math.round(r.x) + ',' + Math.round(r.y),
           tag: e.tagName.toLowerCase(), role: e.getAttribute('role') || '', name: name,
           w: Math.round(r.width), h: Math.round(r.height),
+          grid_cell: !!e.closest('[data-testid="stDataFrame"]'),
           indicator: base === undefined ? null : sig(e) !== base}};
 }})()"""
 UNREACHED = """(() => {
@@ -114,7 +115,10 @@ async def smoke(url: str, port: int = 9338) -> dict:
                 "stops_without_indicator": [f"{v['tag']}[{v['role']}] {v['name']}" for v in no_ind],
                 "stops_indicator_unknown": len(unknown),
                 "zero_size_stops": [f"{v['tag']} {v['name']}" for v in seen.values()
-                                    if v["w"] == 0 or v["h"] == 0],
+                                    if (v["w"] == 0 or v["h"] == 0)
+                                    # data grids paint on canvas and mirror focus into a
+                                    # zero-size accessibility table by design
+                                    and not v.get("grid_cell")],
                 "first_stops": [f"{v['tag']}[{v['role']}] {v['name']}" for v in seen.values()][:12]}
     finally:
         close(proc, profile)

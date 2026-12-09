@@ -97,16 +97,23 @@ def _montecarlo(a: argparse.Namespace) -> int:
     return 0
 
 
-def _dashboard(a: argparse.Namespace) -> int:
-    import os
-    import subprocess
-
-    from fintech_lab.p3_experiments.power import P3_ROOT
+def ensure_data() -> None:
+    """Write every synthetic scenario that is missing (deterministic seeds)."""
     from fintech_lab.p3_experiments.simulator import DATA_ROOT, SCENARIOS, write_scenario
 
     for s in SCENARIOS:
         if not (DATA_ROOT / s / "manifest.json").exists():
             write_scenario(s)
+
+
+def _dashboard(a: argparse.Namespace) -> int:
+    import os
+    import subprocess
+
+    from fintech_lab.p3_experiments.power import P3_ROOT
+    from fintech_lab.p3_experiments.simulator import DATA_ROOT
+
+    ensure_data()
     from fintech_lab.shared.brand import streamlit_theme_args
 
     cmd = [sys.executable, "-m", "streamlit", "run", str(P3_ROOT / "app" / "app.py"),
