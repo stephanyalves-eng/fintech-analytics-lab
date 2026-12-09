@@ -5,7 +5,7 @@ Visuals follow SA Design System 2.0 (`shared/design_tokens/`); the logo is the o
 
 | File | Use | Spec |
 |---|---|---|
-| `video/fintech_analytics_lab_1080p.mp4` | Project video (LinkedIn, Peerlist, README) | 73.90 s, 1920x1080, 30 fps, H.264 High + AAC, faststart, burned-in English subtitles |
+| `video/fintech_analytics_lab_1080p.mp4` | Project video (LinkedIn, Peerlist) | 73.90 s, 1920x1080, 30 fps, H.264 High + AAC, faststart, burned-in English subtitles |
 | `video/fintech_analytics_lab.en.srt`, `.en.vtt` | Separate subtitle files | 22 cues, timed to pauses in the narration |
 | `video/thumbnail_1920x1080.png` | Video thumbnail (LinkedIn, Peerlist) | 1920x1080 |
 | `video/narration_script.md` | Narration text and the report each number comes from | |
@@ -41,7 +41,7 @@ Needs the project `.venv`, Edge or Chrome, and ffmpeg (`FFMPEG` env var or `pip 
 On machines with little free RAM, run one dashboard at a time with `OPENBLAS_NUM_THREADS=1`.
 
 ```powershell
-python docs/media/source/render_stills.py          # thumbnail and covers
+python docs/media/source/render_stills.py          # thumbnail and covers (the opening scene, settled)
 python -m fintech_lab.p1_payments.cli dashboard --port 8501
 python docs/media/source/record_apps.py p1          # GIF footage; repeat with P3 :8502 (p3) and P2 :8503 (p2)
 python docs/media/source/capture_scenes.py p1       # 2x screens + element boxes; also p2, p3, onepager
