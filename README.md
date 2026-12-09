@@ -20,6 +20,10 @@ Portfolio of three fintech analytics projects built on **synthetic, explicitly l
 
 Screenshots are captured from the running apps by `projects/*/app/capture_screenshots.py`.
 
+[![Watch the 75 s project video](docs/media/video/thumbnail_1920x1080.png)](docs/media/video/fintech_analytics_lab_1080p.mp4)
+
+Project video (75 s, narrated, English subtitles), covers and app GIFs: [docs/media](docs/media/README.md).
+
 The live apps run on Streamlit Community Cloud (free tier): they sleep when idle and take a moment to wake. Deploy notes: [docs/deploy.md](docs/deploy.md).
 
 ## Setup (Windows)

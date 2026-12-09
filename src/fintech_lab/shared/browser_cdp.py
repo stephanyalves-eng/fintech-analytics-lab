@@ -123,8 +123,15 @@ async def open_page(port: int, tag: str):
     with open(log, "wb") as fh:
         proc = subprocess.Popen(
             [exe, "--headless=new", f"--remote-debugging-port={port}", f"--user-data-dir={profile}",
-             "--hide-scrollbars", "--force-color-profile=srgb", *extra, "about:blank"],
+             "--hide-scrollbars", "--force-color-profile=srgb",
+             # keep rendering at full rate: a throttled page can stall Page.captureScreenshot
+             "--disable-renderer-backgrounding", "--disable-background-timer-throttling",
+             "--disable-backgrounding-occluded-windows",
+             # Windows: occlusion tracking and efficiency mode can stop frame production
+             "--disable-features=CalculateNativeWinOcclusion,UseEcoQoSForBackgroundProcess",
+             *extra, "about:blank"],
             stdout=fh, stderr=subprocess.STDOUT)
+    ws_url = None
     for _ in range(150):  # up to ~30 s: cold starts on shared runners can be slow
         try:
             pages = json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list"))
@@ -134,8 +141,6 @@ async def open_page(port: int, tag: str):
             if proc.poll() is not None:
                 break
             time.sleep(0.2)
-    else:
-        ws_url = None
     if ws_url is None:
         tail = log.read_text(errors="ignore")[-1500:] if log.exists() else ""
         code = proc.poll()
