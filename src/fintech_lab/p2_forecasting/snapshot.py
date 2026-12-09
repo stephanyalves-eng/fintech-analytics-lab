@@ -3,14 +3,21 @@
 Hosted runs read this snapshot instead of running the pipeline on a shared CPU. CI regenerates
 the artifacts and `--check` fails if the snapshot drifts from them.
 
-    python -m fintech_lab.p2_forecasting.snapshot          # refresh from data/p2
-    python -m fintech_lab.p2_forecasting.snapshot --check  # compare data/p2 with the snapshot
+The snapshot is built on Linux, like CI and the hosted app: CI uploads it as the
+`p2-snapshot-linux` artifact of each run. Mart tables are exact aggregations and match on any OS;
+model outputs (ETS/SARIMA fits under backtest/) depend on the platform's BLAS and optimizer, so
+they are compared only on the OS that built the snapshot and skipped elsewhere.
+
+    python -m fintech_lab.p2_forecasting.snapshot              # refresh from data/p2
+    python -m fintech_lab.p2_forecasting.snapshot --dst DIR    # write to DIR instead
+    python -m fintech_lab.p2_forecasting.snapshot --check      # compare data/p2 with it
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import platform
 import shutil
 import sys
 from pathlib import Path
@@ -23,10 +30,8 @@ from fintech_lab.p2_forecasting.pipeline import ARTIFACTS
 SNAPSHOT_DIR = P2_ROOT / "snapshot"
 # describes the machine that built the files (OS, Python and library versions), not the data
 MACHINE_KEYS = ("environment",)
-# Mart tables are exact aggregations; model outputs (ETS/SARIMA fits) vary slightly with the
-# platform's BLAS and optimizer, so they are compared below the precision the cockpit shows
-# (values in millions with 2 decimals, error metrics in % with 1 decimal).
-MART_RTOL, MODEL_RTOL = 1e-6, 1e-3
+RTOL = 1e-6
+MODEL_PREFIX = "backtest/"
 # wall-clock time of each fit: a property of the machine, not of the model output
 TIMING_COLUMNS = ("sec_per_fit",)
 FILES = tuple(sorted({*ARTIFACTS, "manifest.json", "fct_daily_segment.parquet",
@@ -56,10 +61,24 @@ def _assert_frames_close(a: pd.DataFrame, b: pd.DataFrame, rtol: float) -> None:
             assert x.equals(y), f"column {col}: values differ"
 
 
+def built_on(dst: Path = SNAPSHOT_DIR) -> str:
+    """OS that built the snapshot ('Linux', 'Windows', ...), from its manifest."""
+    env = json.loads((dst / "manifest.json").read_text("utf-8")).get("environment", {})
+    return str(env.get("platform", "")).split("-")[0]
+
+
+def models_comparable(dst: Path = SNAPSHOT_DIR) -> bool:
+    return built_on(dst) == platform.system()
+
+
 def check(src: Path = DEFAULT_OUT, dst: Path = SNAPSHOT_DIR) -> list[str]:
-    """Return the files whose content differs (floats compared with rtol 1e-6 across OSes)."""
+    """Return the files whose content differs (floats within rtol 1e-6). Model outputs are
+    compared only when this OS built the snapshot (see the module docstring)."""
     bad = []
+    skip_models = not models_comparable(dst)
     for f in FILES:
+        if skip_models and f.startswith(MODEL_PREFIX):
+            continue
         a, b = src / f, dst / f
         if not b.exists():
             bad.append(f"{f}: missing from snapshot")
@@ -71,8 +90,7 @@ def check(src: Path = DEFAULT_OUT, dst: Path = SNAPSHOT_DIR) -> list[str]:
                               if k not in MACHINE_KEYS and ja.get(k) != jb.get(k))
                 assert not diff, f"keys differ: {', '.join(diff)}"
             else:
-                rtol = MODEL_RTOL if f.startswith("backtest/") else MART_RTOL
-                _assert_frames_close(pd.read_parquet(a), pd.read_parquet(b), rtol)
+                _assert_frames_close(pd.read_parquet(a), pd.read_parquet(b), RTOL)
         except AssertionError as e:
             msg = (str(e).splitlines() or ["content differs"])[0]
             bad.append(f"{f}: {msg[:160]}")
@@ -82,13 +100,17 @@ def check(src: Path = DEFAULT_OUT, dst: Path = SNAPSHOT_DIR) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="p2-snapshot", description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--dst", type=Path, default=SNAPSHOT_DIR)
     a = ap.parse_args(argv)
     if a.check:
-        bad = check()
+        bad = check(dst=a.dst)
         print("\n".join(bad) if bad else f"snapshot matches pipeline output ({len(FILES)} files)")
+        if not models_comparable(a.dst):
+            print(f"model outputs ({MODEL_PREFIX}) not compared: snapshot built on "
+                  f"{built_on(a.dst) or 'an unknown OS'}, this is {platform.system()}")
         return 1 if bad else 0
-    write()
-    print(f"wrote {len(FILES)} files to {SNAPSHOT_DIR}")
+    write(dst=a.dst)
+    print(f"wrote {len(FILES)} files to {a.dst}")
     return 0
 
 

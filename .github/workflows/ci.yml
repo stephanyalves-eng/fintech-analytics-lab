@@ -27,6 +27,14 @@ jobs:
       # budgets and champions (fails if the data they were frozen on changed), then the independent audit.
       - run: python -m fintech_lab.p2_forecasting.cli pipeline --workers 2
       - run: python -m fintech_lab.p2_forecasting.cli audit
+      # The committed snapshot is the Linux build: each run publishes its own as an artifact, so a
+      # refresh is `gh run download -n p2-snapshot-linux` into projects/02-*/snapshot.
+      - run: python -m fintech_lab.p2_forecasting.snapshot --dst p2-snapshot-linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p2-snapshot-linux
+          path: p2-snapshot-linux
+          retention-days: 14
       - run: python -m fintech_lab.p2_forecasting.snapshot --check
       # P3 smoke: locked protocol, generated scenarios, locked analysis.
       - run: python -m fintech_lab.p3_experiments.cli verify

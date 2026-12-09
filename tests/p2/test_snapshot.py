@@ -32,3 +32,29 @@ def test_check_ignores_machine_metadata_but_not_data(tmp_path):
     m["as_of"] = "2025-10-31"
     man.write_text(json.dumps(m), encoding="utf-8")
     assert check(src, SNAPSHOT_DIR) == ["manifest.json: keys differ: as_of"]
+
+
+def test_model_outputs_are_compared_only_on_the_os_that_built_the_snapshot(tmp_path):
+    import json
+    import shutil
+
+    import pandas as pd
+
+    src, dst = tmp_path / "out", tmp_path / "snap"
+    shutil.copytree(SNAPSHOT_DIR, src)
+    shutil.copytree(SNAPSHOT_DIR, dst)
+    f = src / "backtest" / "fct_backtest_forecast.parquet"
+    df = pd.read_parquet(f)
+    df["yhat"] = df["yhat"] * 1.03  # the size of the Windows vs Linux gap seen in CI
+    df.to_parquet(f)
+    man = dst / "manifest.json"
+    m = json.loads(man.read_text("utf-8"))
+    m["environment"] = {"platform": "OtherOS-1.0"}
+    man.write_text(json.dumps(m), encoding="utf-8")
+    assert check(src, dst) == []  # built elsewhere: model outputs skipped, marts still compared
+    m["environment"] = json.loads((SNAPSHOT_DIR / "manifest.json").read_text("utf-8"))[
+        "environment"]
+    man.write_text(json.dumps(m), encoding="utf-8")
+    bad = check(src, dst)  # this OS built it: the gap is reported
+    assert len(bad) == 1
+    assert bad[0].startswith("backtest/fct_backtest_forecast.parquet: column yhat")
