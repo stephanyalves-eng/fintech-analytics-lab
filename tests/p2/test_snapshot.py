@@ -36,6 +36,7 @@ def test_check_ignores_machine_metadata_but_not_data(tmp_path):
 
 def test_model_outputs_are_compared_only_on_the_os_that_built_the_snapshot(tmp_path):
     import json
+    import platform
     import shutil
 
     import pandas as pd
@@ -52,8 +53,7 @@ def test_model_outputs_are_compared_only_on_the_os_that_built_the_snapshot(tmp_p
     m["environment"] = {"platform": "OtherOS-1.0"}
     man.write_text(json.dumps(m), encoding="utf-8")
     assert check(src, dst) == []  # built elsewhere: model outputs skipped, marts still compared
-    m["environment"] = json.loads((SNAPSHOT_DIR / "manifest.json").read_text("utf-8"))[
-        "environment"]
+    m["environment"] = {"platform": platform.platform()}  # as if built on this OS
     man.write_text(json.dumps(m), encoding="utf-8")
     bad = check(src, dst)  # this OS built it: the gap is reported
     assert len(bad) == 1
