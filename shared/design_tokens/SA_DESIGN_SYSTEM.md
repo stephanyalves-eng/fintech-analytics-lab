@@ -14,8 +14,8 @@ Vale para **todos os visuais**: dashboards Streamlit, gráficos Plotly, one-page
 - Tema escuro: canvas Deep Forest, superfície Graphite, texto Ivory 2 (papéis em `sa_tokens.json`).
 
 ## Gráficos (mapeamento do projeto, derivado da paleta)
-- Categorias, nesta ordem: Deep Forest, Blue `#376C8C`, Bronze Text, Plum `#705477`, Muted Sage (Sage só em marcas grandes). Cor fixa por entidade, nunca por posição.
-- Séries: realizado = Graphite; previsão = Deep Forest; plano/orçamento = Border Strong tracejado; comparação = Blue. Destaque pontual = Mineral Bronze.
+- Categorias, nesta ordem: Deep Forest, Blue `#376C8C`, Bronze Text, Plum `#705477`, Border Strong `#6F857A`; estendida: + Mineral Bronze, Graphite. Todas ≥ 3:1 sobre Ivory 2. Muted Sage (2,27:1) só em áreas/preenchimentos, nunca como única marca de uma série. Cor fixa por entidade, nunca por posição.
+- Séries: realizado = Bronze Text; previsão = Deep Forest; plano/orçamento = Border Strong tracejado; comparação = Blue. Destaque pontual = Mineral Bronze. (Realizado em Graphite se confundia com a previsão em Deep Forest.)
 - Grade em Stone, eixos em Border Strong. Rótulos diretos no primeiro, pico e último ponto quando couber.
 - Como nos templates de dashboard do PDF: cada gráfico tem pergunta, granularidade e fonte/unidade no rodapé; avisar quando o eixo não começa em zero ("Axis starts at 80, not zero"); barras começam em zero; selo **DEMONSTRATION DATA / SYNTHETIC** visível.
 - KPI indisponível mostra "Unavailable" + motivo ("Not zero"), nunca 0.

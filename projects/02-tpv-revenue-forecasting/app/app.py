@@ -165,16 +165,23 @@ with tabs[0]:
                            text=[f"{v / 1e6:.2f}M" for v in plans["TPV"]], textposition="outside"))
     st.plotly_chart(style(fig.update_layout(title="TPV: actual vs plans", yaxis_title="BRL")),
                     width="stretch")
-    st.dataframe(CLS["headline"].style.format({c: "{:,.0f}" for c in (
+    # decision columns first and "metric" pinned, so narrow screens scroll only the detail
+    head = CLS["headline"][["metric", "actual", "budget", "actual_vs_budget_pct",
+                            "forecast_composed", "actual_vs_forecast_pct", "actual_vs_budget",
+                            "forecast_direct_champion", "forecast_err_pct", "budget_err_pct"]]
+    st.dataframe(head.style.format({c: "{:,.0f}" for c in (
         "budget", "forecast_composed", "forecast_direct_champion", "actual", "actual_vs_budget")}
         | {c: "{:+.1%}" for c in ("actual_vs_budget_pct", "forecast_err_pct", "budget_err_pct",
-                                  "actual_vs_forecast_pct")}), hide_index=True)
+                                  "actual_vs_forecast_pct")}), hide_index=True,
+                 column_config={"metric": st.column_config.TextColumn(pinned=True)})
     if cmp_ is not None:
         st.markdown("**Budget v1 vs v2 vs forecast** (error = (plan − actual) / actual)")
-        st.dataframe(cmp_.style.format({c: "{:,.0f}" for c in (
+        cmp_view = cmp_[["metric", "actual", "v1_err_pct", "v2_err_pct", "forecast_err_pct",
+                         "budget_v1", "budget_v2", "forecast_composed"]]
+        st.dataframe(cmp_view.style.format({c: "{:,.0f}" for c in (
             "actual", "budget_v1", "budget_v2", "forecast_composed")} | {
             c: "{:+.1%}" for c in ("v1_err_pct", "v2_err_pct", "forecast_err_pct")}),
-            hide_index=True)
+            hide_index=True, column_config={"metric": st.column_config.TextColumn(pinned=True)})
     by_c = pd.DataFrame({"Actual": CLS["actual"]["tpv"], "Budget v1": CLS["budget"]["tpv"],
                          "Forecast": CLS["forecast"]["tpv"]})
     if CLS["budget2"] is not None:

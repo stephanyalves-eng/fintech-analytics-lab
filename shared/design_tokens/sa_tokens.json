@@ -34,9 +34,9 @@
     }
   },
   "chart": {
-    "categorical": ["deep-forest", "blue", "bronze-text", "plum", "muted-sage"],
-    "categorical_extended": ["deep-forest", "blue", "bronze-text", "plum", "muted-sage", "mineral-bronze", "graphite"],
-    "series": { "actual": "graphite", "forecast": "deep-forest", "plan": "border-strong", "comparison": "blue" },
+    "categorical": ["deep-forest", "blue", "bronze-text", "plum", "border-strong"],
+    "categorical_extended": ["deep-forest", "blue", "bronze-text", "plum", "border-strong", "mineral-bronze", "graphite"],
+    "series": { "actual": "bronze-text", "forecast": "deep-forest", "plan": "border-strong", "comparison": "blue" },
     "gridline": "stone",
     "axis": "border-strong",
     "highlight": "mineral-bronze"

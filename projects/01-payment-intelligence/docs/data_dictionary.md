@@ -5,6 +5,8 @@ Timestamps em **UTC** (`*_utc`); o fuso local vem de `dim_merchant.timezone`. Va
 
 ## ERD
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"fontFamily": "IBM Plex Sans, Arial, sans-serif", "primaryColor": "#F6F3E8", "primaryTextColor": "#2B2F2E", "primaryBorderColor": "#06402B", "lineColor": "#6F857A", "secondaryColor": "#FBF9F4", "tertiaryColor": "#FBF9F4", "attributeBackgroundColorOdd": "#FBF9F4", "attributeBackgroundColorEven": "#F6F3E8"}}}%%
+%% SA Design System 2.0 colors (shared/design_tokens/sa_tokens.json)
 erDiagram
     dim_merchant ||--o{ fact_payment : "recebe"
     dim_payment_method ||--o{ fact_payment : "usa"

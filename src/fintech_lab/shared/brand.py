@@ -225,6 +225,10 @@ def style_figure(fig, *, height: int | None = None):
     fig.update_yaxes(gridcolor=C["grid"], linecolor=C["grid"], zerolinecolor=C["axis"],
                      tickfont=dict(color=C["muted"], size=12), title_font=dict(size=12,
                      color=C["muted"]))  # fmt: skip
+    # facet titles sit on top of each panel: lift the legend above them so they never overlap
+    if any(a.yref == "paper" and (a.y or 0) >= 1 for a in fig.layout.annotations):
+        fig.update_layout(legend_y=1.08, margin_t=100)
+        fig.update_annotations(font=dict(size=13, color=C["text"], weight=600))
     return fig
 
 

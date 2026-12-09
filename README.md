@@ -14,6 +14,12 @@ Portfolio of three fintech analytics projects built on **synthetic, explicitly l
 > committed frozen budgets and champions, P3 verify/generate/analyze, `pip-audit` on the lock, keyboard smoke and axe-core against the running dashboards. Last verified run: [44979047835](https://github.com/stephanyalves-eng/fintech-analytics-lab/actions/runs/44979047835).
 > The latest cross-project review is [`docs/audit_m7_final.md`](docs/audit_m7_final.md); current state in [`PROGRESS.md`](PROGRESS.md).
 
+| Payment Intelligence | TPV & Revenue Forecasting | A/B Testing Lab |
+|---|---|---|
+| ![P1 executive overview](projects/01-payment-intelligence/assets/screenshots/01_executive_overview_desktop.png) | ![P2 closing quarter](projects/02-tpv-revenue-forecasting/assets/screenshots/01_closing_desktop.png) | ![P3 overview and protocol](projects/03-experimentation-lab/assets/screenshots/01_overview_protocol_desktop.png) |
+
+Screenshots are captured from the running apps by `projects/*/app/capture_screenshots.py`.
+
 The live apps run on Streamlit Community Cloud (free tier): they sleep when idle and take a moment to wake. Deploy notes: [docs/deploy.md](docs/deploy.md).
 
 ## Setup (Windows)

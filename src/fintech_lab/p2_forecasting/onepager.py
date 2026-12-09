@@ -2,13 +2,22 @@
 
 from __future__ import annotations
 
+import base64
 import html
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 
-from fintech_lab.shared.brand import FONT_BODY, FONT_DISPLAY, GOOGLE_FONTS_URL, SERIES, C
+from fintech_lab.shared.brand import (
+    ASSETS,
+    FONT_BODY,
+    FONT_DISPLAY,
+    GOOGLE_FONTS_URL,
+    PALETTE,
+    SERIES,
+    C,
+)
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -69,6 +78,8 @@ def build_onepager(o: dict[str, Any], meta: dict[str, Any]) -> str:
     al = al[al["severity"].isin(["red", "amber"])][["alert", "scope", "value", "severity"]]
     champs = ", ".join(f"{k}: {v['model']}" for k, v in o["champions"].items())
     ytd = o["monthly_summary"]
+    # SA DS: original C2 file, mono-positive on light surfaces; embedded so the page is standalone
+    logo = base64.b64encode((ASSETS / "SA-C2-editorial-mono-positive.svg").read_bytes()).decode()
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>P2 executive one-pager · T4/2025</title>
@@ -87,8 +98,15 @@ border-radius:8px;padding:10px 14px}} .lbl{{font-size:.85rem;color:{tk["muted"]}
 table{{border-collapse:collapse;width:100%;font-size:.85rem}}
 th,td{{border-bottom:1px solid {tk["quiet"]};padding:3px 6px;text-align:left}}
 .note{{font-size:.8rem;color:{tk["muted"]}}}
+.brand{{display:flex;align-items:center;gap:10px;padding-bottom:12px;margin-bottom:16px;
+border-bottom:1px solid {tk["quiet"]};font-size:.85rem;color:{tk["muted"]}}}
+.brand img{{height:36px;width:36px}} .brand b{{display:block;font-family:{FONT_DISPLAY};
+font-weight:500;font-size:1.05rem;color:{tk["primary"]}}}
+.badge{{color:{PALETTE["bronze-text"]};border-color:{PALETTE["bronze-text"]}}}
 @media print{{body{{margin:0}}}}
 </style></head><body>
+<div class="brand"><img src="data:image/svg+xml;base64,{logo}" alt="Stephany Alves logo">
+<div><b>Stephany Alves</b>Fintech Analytics Lab</div></div>
 <h1>P2 · TPV, revenue and margin — closing quarter T4/2025</h1>
 <span class="badge">SYNTHETIC DATA</span>
 <p class="note">Data cut-off {meta["as_of"]} · forecast origin/last training day {meta["as_of"]} ·

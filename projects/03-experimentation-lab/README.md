@@ -17,6 +17,8 @@ python -m fintech_lab.p3_experiments.cli dashboard   # http://localhost:8502
 - Resultados por cenário: [reports/experiment_report.md](reports/experiment_report.md) e `reports/scenarios/<cenário>/decision_memo.md`.
 - Screenshots reais do app em `assets/screenshots/` (`app/capture_screenshots.py`).
 
+![Visão geral e protocolo do experimento](assets/screenshots/01_overview_protocol_desktop.png)
+
 ## Interpretação responsável
 - Os cenários provam que o **motor** distingue efeito, ausência de efeito, SRM e dados ausentes. Não dizem nada sobre um 3DS real.
 - Intervalo que inclui zero não é "sem efeito". Guardrail `undetermined` não é segurança.

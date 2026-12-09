@@ -82,6 +82,11 @@ class CDP:
             )
             if ready:
                 await asyncio.sleep(1.5)
+                # a cold server can fail to serve a frontend chunk; the page then shows raw
+                # markdown and error boxes. Never hand that page to a screenshot or an audit.
+                if await self.js("document.body.innerText.includes("
+                                 "'Failed to fetch dynamically imported module')"):
+                    raise RuntimeError("frontend module failed to load; rerun on a warm server")
                 return
             await asyncio.sleep(0.5)
         state = await self.js(

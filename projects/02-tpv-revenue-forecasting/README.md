@@ -6,6 +6,8 @@ Forecasting cockpit and reproducible pipeline for a fintech closing quarter. **A
 (P1 payments + synthetic refunds, chargebacks, costs and budgets). Revenue and margin are estimates
 `[TO VERIFY]`; nothing here is a real result.
 
+![Closing quarter: actual vs budgets and forecast](assets/screenshots/01_closing_desktop.png)
+
 ## Run
 ```powershell
 .\.venv\Scripts\Activate.ps1
