@@ -23,6 +23,12 @@ from fintech_lab.p2_forecasting.pipeline import ARTIFACTS
 SNAPSHOT_DIR = P2_ROOT / "snapshot"
 # describes the machine that built the files (OS, Python and library versions), not the data
 MACHINE_KEYS = ("environment",)
+# Mart tables are exact aggregations; model outputs (ETS/SARIMA fits) vary slightly with the
+# platform's BLAS and optimizer, so they are compared below the precision the cockpit shows
+# (values in millions with 2 decimals, error metrics in % with 1 decimal).
+MART_RTOL, MODEL_RTOL = 1e-6, 1e-3
+# wall-clock time of each fit: a property of the machine, not of the model output
+TIMING_COLUMNS = ("sec_per_fit",)
 FILES = tuple(sorted({*ARTIFACTS, "manifest.json", "fct_daily_segment.parquet",
                       "fct_daily_merchant.parquet"}))
 
@@ -31,6 +37,23 @@ def write(src: Path = DEFAULT_OUT, dst: Path = SNAPSHOT_DIR) -> None:
     for f in FILES:
         (dst / f).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src / f, dst / f)
+
+
+def _assert_frames_close(a: pd.DataFrame, b: pd.DataFrame, rtol: float) -> None:
+    """Same columns, rows and non-float values; floats within rtol (message gives the gap)."""
+    a, b = (x.drop(columns=[c for c in TIMING_COLUMNS if c in x]) for x in (a, b))
+    assert list(a.columns) == list(b.columns), "columns differ"
+    assert len(a) == len(b), f"row count {len(a)} vs {len(b)}"
+    for col in a.columns:
+        x, y = a[col], b[col]
+        if pd.api.types.is_float_dtype(x) and pd.api.types.is_float_dtype(y):
+            assert x.isna().equals(y.isna()), f"column {col}: missing values differ"
+            num = (x - y).abs()
+            den = y.abs().where(y.abs() > 1e-9, 1.0)
+            worst = float((num / den).max()) if num.notna().any() else 0.0
+            assert worst <= rtol, f"column {col}: max relative difference {worst:.2e} > {rtol:.0e}"
+        else:
+            assert x.equals(y), f"column {col}: values differ"
 
 
 def check(src: Path = DEFAULT_OUT, dst: Path = SNAPSHOT_DIR) -> list[str]:
@@ -48,8 +71,8 @@ def check(src: Path = DEFAULT_OUT, dst: Path = SNAPSHOT_DIR) -> list[str]:
                               if k not in MACHINE_KEYS and ja.get(k) != jb.get(k))
                 assert not diff, f"keys differ: {', '.join(diff)}"
             else:
-                pd.testing.assert_frame_equal(pd.read_parquet(a), pd.read_parquet(b),
-                                              check_exact=False, rtol=1e-6)
+                rtol = MODEL_RTOL if f.startswith("backtest/") else MART_RTOL
+                _assert_frames_close(pd.read_parquet(a), pd.read_parquet(b), rtol)
         except AssertionError as e:
             msg = (str(e).splitlines() or ["content differs"])[0]
             bad.append(f"{f}: {msg[:160]}")

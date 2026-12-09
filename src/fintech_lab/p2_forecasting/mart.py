@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -82,10 +81,6 @@ def _hashable(df: pd.DataFrame) -> pd.DataFrame:
     return df.astype({c: str for c in df.columns if df[c].dtype == object})
 
 
-def _sha256_file(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
 def export(
     con: duckdb.DuckDBPyConnection, out_dir: str | Path, cfg: dict[str, Any],
     p1_data: str | Path, check_results: dict[str, int],
@@ -112,7 +107,7 @@ def export(
         "SELECT COUNT(*) FROM syn_adjustment WHERE event_date_local > CAST(? AS DATE)",
         [str(cfg["window"]["end"])],
     ).fetchone()[0]
-    p1_manifest = Path(p1_data) / "manifest.json"
+    p1_man = json.loads((Path(p1_data) / "manifest.json").read_text(encoding="utf-8"))
     manifest = {
         "version": VERSION,
         "data_origin": DataOrigin.DERIVED.value,
@@ -120,8 +115,9 @@ def export(
         "assumptions_version": cfg["version"],
         "assumptions_hash": config_hash(cfg),
         "window": cfg["window"], "as_of": str(cfg["as_of"]), "splits": cfg["splits"],
-        "p1": {"seed": json.loads(p1_manifest.read_text(encoding="utf-8")).get("seed"),
-               "manifest_sha256": _sha256_file(p1_manifest)},
+        # content hash, not the file hash: the P1 manifest also records the building machine
+        "p1": {"seed": p1_man.get("seed"),
+               "dataset_content_sha256": p1_man.get("dataset_content_sha256")},
         "adjustments": {
             "seed": cfg["seed"],
             "by_type": con.execute(

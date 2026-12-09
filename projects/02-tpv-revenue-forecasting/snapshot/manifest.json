@@ -25,7 +25,7 @@
   },
   "p1": {
     "seed": 20261121,
-    "manifest_sha256": "3d30025387cf0c71fd4f0124e522d2f1024453ecfa0fce9f4f75b4e58ddfe588"
+    "dataset_content_sha256": "fa2f4dc4ed3873b00bd93874cffb908a90e1a78e79f75c396a3657a62fc6dcf6"
   },
   "adjustments": {
     "seed": 20262201,
