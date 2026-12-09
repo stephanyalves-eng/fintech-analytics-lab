@@ -98,22 +98,20 @@ def _montecarlo(a: argparse.Namespace) -> int:
 
 
 def _dashboard(a: argparse.Namespace) -> int:
-    import json
     import os
     import subprocess
 
-    from fintech_lab.p3_experiments.power import P3_ROOT, REPO_ROOT
+    from fintech_lab.p3_experiments.power import P3_ROOT
     from fintech_lab.p3_experiments.simulator import DATA_ROOT, SCENARIOS, write_scenario
 
     for s in SCENARIOS:
         if not (DATA_ROOT / s / "manifest.json").exists():
             write_scenario(s)
-    c = json.loads((REPO_ROOT / "shared" / "design_tokens" / "tokens.json").read_text())["color"]
+    from fintech_lab.shared.brand import streamlit_theme_args
+
     cmd = [sys.executable, "-m", "streamlit", "run", str(P3_ROOT / "app" / "app.py"),
            "--server.port", str(a.port), "--server.headless", "true",
-           "--browser.gatherUsageStats", "false", "--theme.base", "light",
-           "--theme.primaryColor", c["primary"], "--theme.backgroundColor", c["bg"],
-           "--theme.secondaryBackgroundColor", c["surface"], "--theme.textColor", c["text"]]  # fmt: skip
+           "--browser.gatherUsageStats", "false", *streamlit_theme_args()]
     return subprocess.call(cmd, env={**os.environ, "P3_DATA_ROOT": str(DATA_ROOT)})
 
 

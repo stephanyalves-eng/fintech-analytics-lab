@@ -49,7 +49,7 @@ python -m fintech_lab.p3_experiments.cli dashboard
 ```text
 src/fintech_lab/      shared + per-project Python packages
 projects/<nn-name>/   sql, app, configs, reports, docs, assets per project
-shared/               design tokens (neutral placeholders) and the vendored axe-core used for a11y checks
+shared/               SA Design System 2.0 tokens (`sa_tokens.json`; rules in `SA_DESIGN_SYSTEM.md`) and the vendored axe-core used for a11y checks
 tests/                unit and integration tests
 data/                 generated data (not versioned)
 docs/                 blueprint, decision log, audit reports

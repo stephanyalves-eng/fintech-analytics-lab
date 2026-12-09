@@ -36,4 +36,4 @@ assumptions were not calibrated to P1 (documented; v1 stays frozen). Budget v2 (
 ## Limits
 One year of history (no annual seasonality learnable), one holdout quarter, scenario values are assumptions,
 holidays are a curated rule set `[TO VERIFY]`, an automated, partial keyboard smoke test exists (`reports/keyboard_smoke.md`) but human keyboard and screen-reader checks are `[TO VERIFY]`.
-Design tokens are neutral placeholders until the brand design system is provided.
+Visuals follow the SA Design System 2.0 (`shared/design_tokens/sa_tokens.json`, applied through `fintech_lab.shared.brand`).

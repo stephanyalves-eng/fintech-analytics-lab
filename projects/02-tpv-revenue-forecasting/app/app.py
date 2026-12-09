@@ -9,7 +9,6 @@ change a threshold. Scenario sliders re-run the deterministic scenario engine.
 
 from __future__ import annotations
 
-import json
 import os
 from pathlib import Path
 
@@ -21,36 +20,42 @@ from fintech_lab.p2_forecasting import dashboard_data as dd
 from fintech_lab.p2_forecasting import metrics as M
 from fintech_lab.p2_forecasting import scenarios as sc
 from fintech_lab.p2_forecasting.config import DEFAULT_OUT, P2_ROOT
-from fintech_lab.p2_forecasting.onepager import REPO_ROOT, build_onepager
+from fintech_lab.p2_forecasting.onepager import build_onepager
 from fintech_lab.p2_forecasting.pipeline import artifacts_ready
 
 DATA_ROOT = Path(os.environ.get("P2_DATA_ROOT", DEFAULT_OUT))
 CONFIG_DIR = Path(os.environ.get("P2_CONFIG_DIR", P2_ROOT / "configs"))
-TOKENS = json.loads((REPO_ROOT / "shared" / "design_tokens" / "tokens.json").read_text())
-C = TOKENS["color"]
-SERIES_COLOR = {"Actual": "#1B1F24", "Forecast": "#eb6834", "Budget v1": "#8a8f98",
-                "Budget v2": "#2a78d6", "Train": "#5B6470"}  # fixed per series, never by rank
+from fintech_lab.shared.brand import (  # noqa: E402
+    FAVICON,
+    SERIES,
+    C,
+    app_css,
+    brand_sidebar,
+    page_header,
+    rgba,
+    style_figure,
+)
+
+SERIES_COLOR = {"Actual": SERIES["actual"], "Forecast": SERIES["forecast"], "Budget v1": SERIES["plan"],
+                "Budget v2": SERIES["comparison"], "Train": C["muted"]}  # SA tokens; fixed per series
 SEV_COLOR = {"red": C["negative"], "amber": C["warning"], "ok": C["positive"], "n/a": C["muted"]}
 TARGETS = {"TPV": "tpv_total", "Net revenue": "net_revenue_total",
            "Contribution margin": "contribution_total", "TPV BR": "tpv_BR", "TPV MX": "tpv_MX",
            "TPV CL": "tpv_CL"}
 MODELS = ["naive", "snaive", "ma7", "ma28", "ets", "sarima"]
 
-st.set_page_config(page_title="P2 · Forecasting cockpit", page_icon="📈", layout="wide")
+st.set_page_config(page_title="P2 · Forecasting cockpit", page_icon=FAVICON, layout="wide")
+brand_sidebar(st)
 st.markdown(
     f"""<style>
-    html, body, [class*="css"] {{ font-family: {TOKENS["font"]["family"]}; }}
-    .synthetic-badge {{ display:inline-block; padding:2px 10px; border-radius:999px;
-        background:{C["surface"]}; color:{C["text"]}; border:1px solid {C["muted"]};
-        font-size:0.8rem; font-weight:600; }}
-    [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {{
-        color:{C["muted"]} !important; opacity:1 !important; }}
-    div[data-testid="stMetric"] {{ background:{C["surface"]}; border-radius:8px;
-        padding:10px 14px; }}
-    .infobar {{ display:flex; flex-wrap:wrap; gap:10px; margin:6px 0 14px; }}
-    .info {{ flex:1 1 150px; background:{C["surface"]}; border-radius:8px; padding:8px 12px; }}
-    .info span {{ display:block; font-size:0.8rem; color:{C["muted"]}; }}
-    .info b {{ font-size:1.05rem; color:{C["text"]}; }}
+    {app_css()}
+    .infobar {{ display:flex; flex-wrap:wrap; gap:12px 0; margin:0 0 20px;
+        border-top:1px solid {C["quiet"]}; border-bottom:1px solid {C["quiet"]}; padding:12px 0; }}
+    .info {{ flex:1 1 150px; padding:0 16px; border-left:1px solid {C["quiet"]}; }}
+    .info:first-child {{ border-left:none; padding-left:0; }}
+    .info span {{ display:block; font-size:13px; color:{C["muted"]}; }}
+    .info b {{ font-size:15px; font-weight:600; color:{C["text"]};
+        font-variant-numeric:tabular-nums; }}
     </style>""",
     unsafe_allow_html=True,
 )
@@ -62,9 +67,7 @@ def bundle(data: str, cfg: str) -> dict:
 
 
 def style(fig: go.Figure, height: int = 360) -> go.Figure:
-    fig.update_layout(template="plotly_white", height=height, margin=dict(l=10, r=10, t=48, b=10),
-                      font=dict(family=TOKENS["font"]["family"], color=C["text"], size=13),
-                      legend=dict(orientation="h", y=-0.2))
+    style_figure(fig, height=height)
     return fig
 
 
@@ -81,10 +84,13 @@ def download(df: pd.DataFrame, name: str, key: str) -> None:
                        f"{name}.csv", "text/csv", key=key)
 
 
-st.markdown("# P2 · TPV, Revenue & Margin Forecasting")
-st.markdown('<span class="synthetic-badge">SYNTHETIC DATA</span>', unsafe_allow_html=True)
-st.caption("Built on synthetic P1 payments plus synthetic refunds/chargebacks and budgets. Revenue "
-           "and margin are estimates [TO VERIFY]; nothing here is a real result.")
+st.markdown(page_header(
+    "TPV, Revenue and Margin Forecasting",
+    "Where will TPV, revenue and margin close this quarter, how uncertain is that, and what "
+    "explains the gap to budget?",
+    ["Closing quarter: Q4 2025", "Data cut-off: 30 Sep 2025",
+     "Built on P1 payments plus synthetic refunds, chargebacks and budgets",
+     "Revenue and margin are estimates [TO VERIFY]"]), unsafe_allow_html=True)
 
 if not artifacts_ready(DATA_ROOT) or not (CONFIG_DIR / "champions_b1.yaml").exists():
     st.error(f"P2 artifacts not found in {DATA_ROOT}. Run "
@@ -231,7 +237,7 @@ with tabs[2]:
     for lvl, a in (("95", 0.12), ("80", 0.25)):
         fig.add_trace(go.Scatter(x=pd.concat([f["date"], f["date"][::-1]]),
                                  y=pd.concat([f[f"hi{lvl}"], f[f"lo{lvl}"][::-1]]), fill="toself",
-                                 fillcolor=f"rgba(235,104,52,{a})", line=dict(width=0),
+                                 fillcolor=rgba(SERIES["forecast"], a), line=dict(width=0),
                                  name=f"{lvl}% interval", hoverinfo="skip"))
     fig.add_trace(go.Scatter(x=train.index, y=train.values, name="Train (last 120 d)",
                              line=dict(color=SERIES_COLOR["Train"])))

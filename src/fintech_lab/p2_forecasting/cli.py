@@ -263,16 +263,11 @@ def _dashboard(a: argparse.Namespace) -> int:
     if not artifacts_ready(a.out):
         print("P2 artifacts missing: running the pipeline first")
         run_all(a.p1_data, a.out, P2_ROOT / "configs", REPORTS, workers=a.workers)
-    import json as _json
+    from fintech_lab.shared.brand import streamlit_theme_args
 
-    from fintech_lab.p1_payments.generator import REPO_ROOT
-
-    c = _json.loads((REPO_ROOT / "shared" / "design_tokens" / "tokens.json").read_text())["color"]
     cmd = [sys.executable, "-m", "streamlit", "run", str(P2_ROOT / "app" / "app.py"),
            "--server.port", str(a.port), "--server.headless", "true",
-           "--browser.gatherUsageStats", "false", "--theme.base", "light",
-           "--theme.primaryColor", c["primary"], "--theme.textColor", c["text"],
-           "--theme.backgroundColor", c["bg"], "--theme.secondaryBackgroundColor", c["surface"]]
+           "--browser.gatherUsageStats", "false", *streamlit_theme_args()]
     print(f"dashboard -> http://localhost:{a.port}")
     return subprocess.call(cmd)
 

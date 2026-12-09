@@ -25,15 +25,23 @@ from fintech_lab.p1_payments.generator import REPO_ROOT
 
 DB_PATH = Path(os.environ.get("P1_DB_PATH", REPO_ROOT / "data" / "p1" / "p1.duckdb"))
 DATA_DIR = Path(os.environ.get("P1_DATA_DIR", REPO_ROOT / "data" / "p1" / "default"))
-TOKENS = json.loads((REPO_ROOT / "shared" / "design_tokens" / "tokens.json").read_text())
-C = TOKENS["color"]
-# Categorical slots in fixed order (validated: adjacent CVD ΔE >= 9.1, light surface).
+from fintech_lab.shared.brand import (  # noqa: E402
+    CATEGORICAL_EXT,
+    FAVICON,
+    C,
+    app_css,
+    brand_sidebar,
+    page_header,
+    style_figure,
+)
+
+# SA Design System 2.0 categorical slots in fixed order (shared/design_tokens/sa_tokens.json).
 # Colour follows the entity, never its rank, so filtering never repaints survivors.
-SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6"]
+SERIES = CATEGORICAL_EXT
 COUNTRY_COLORS = {"BR": SERIES[0], "MX": SERIES[1], "CL": SERIES[2]}
 ACQ_ORDER = ["ACQ_BR_A", "ACQ_BR_B", "PIX_BR", "ACQ_MX_A", "ACQ_MX_B", "ACQ_CL_A", "ACQ_CL_B"]
 ACQ_COLORS = dict(zip(ACQ_ORDER, SERIES, strict=True))
-CAT_COLORS = {"soft": SERIES[3], "hard": SERIES[6], "technical": SERIES[1]}
+CAT_COLORS = {"soft": SERIES[2], "hard": SERIES[3], "technical": SERIES[1]}
 
 HELP = {
     "m02": "M02 · grain: payment. Succeeded payments ÷ payments started. Main conversion KPI.",
@@ -50,18 +58,9 @@ HELP = {
     "by their first-attempt acquirer).",
 }
 
-st.set_page_config(page_title="P1 · Payment Intelligence", page_icon="💳", layout="wide")
-st.markdown(
-    f"""<style>
-    html, body, [class*="css"] {{ font-family: {TOKENS["font"]["family"]}; }}
-    .synthetic-badge {{ display:inline-block; padding:2px 10px; border-radius:999px;
-        background:{C["surface"]}; color:{C["text"]}; border:1px solid {C["muted"]};
-        font-size:0.8rem; font-weight:600; }}
-    div[data-testid="stMetric"] {{ background:{C["surface"]}; border-radius:8px;
-        padding:10px 14px; }}
-    </style>""",
-    unsafe_allow_html=True,
-)
+st.set_page_config(page_title="P1 · Payment Intelligence", page_icon=FAVICON, layout="wide")
+brand_sidebar(st)
+st.markdown(f"<style>{app_css()}</style>", unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------- data access (cached)
@@ -91,16 +90,8 @@ def opts(path: str) -> dict:
 
 
 def style(fig, height: int = 340):
-    fig.update_layout(
-        template="plotly_white",
-        height=height,
-        margin=dict(l=10, r=10, t=48, b=10),
-        font=dict(family=TOKENS["font"]["family"], color=C["text"], size=13),
-        legend=dict(orientation="h", yanchor="top", y=-0.2, x=0, title=None),
-        hoverlabel=dict(font_size=13),
-    )
-    fig.update_xaxes(showgrid=False, linecolor="#d0d4da")
-    fig.update_yaxes(gridcolor="#eceef1", zeroline=False)
+    style_figure(fig, height=height)
+    fig.update_yaxes(zeroline=False)
     return fig
 
 
@@ -122,9 +113,14 @@ def brl(v: float | None) -> str:
 
 
 # ---------------------------------------------------------------- header + error state
-st.title("Payment Intelligence")
 st.markdown(
-    '<span class="synthetic-badge">SYNTHETIC DATA · derived metrics · not real performance</span>',
+    page_header(
+        "Payment Intelligence",
+        "Where do payment attempts fail, and which retry or routing changes could raise approval "
+        "without raising cost?",
+        ["Grain: payment and attempt", "Period: Jan to Dec 2025", "Currency: BRL, synthetic FX",
+         "Derived metrics, not real performance"],
+    ),
     unsafe_allow_html=True,
 )
 
@@ -229,7 +225,7 @@ with tabs[0]:
             title="Approved TPV by month (BRL, synthetic FX)",
         )
         fig.update_traces(
-            marker_line_width=2, marker_line_color="white", hovertemplate="%{x|%b %Y}: R$ %{y:,.0f}"
+            marker_line_width=2, marker_line_color=C["bg"], hovertemplate="%{x|%b %Y}: R$ %{y:,.0f}"
         )
         fig.update_yaxes(title=None, tickprefix="R$ ")
         fig.update_xaxes(title=None)
@@ -263,7 +259,7 @@ with tabs[1]:
                 title="Failure codes · M04 share of failed attempts",
             )
             fig.update_traces(
-                hovertemplate="%{y}: %{x:.1%}", marker_line_width=2, marker_line_color="white"
+                hovertemplate="%{y}: %{x:.1%}", marker_line_width=2, marker_line_color=C["bg"]
             )
             fig.update_xaxes(tickformat=".0%", title="share of failed attempts (declined + error)")
             fig.update_yaxes(title=None)
@@ -316,7 +312,7 @@ with tabs[2]:
             fig.for_each_annotation(lambda an: an.update(text=an.text.split("=")[-1]))
             fig.update_traces(line_width=2, marker_size=6, hovertemplate="%{x}h: %{y:.2%}")
             fig.add_vrect(
-                x0=18.5, x1=22.5, fillcolor="#e3e7ee", opacity=1, line_width=0, layer="below",
+                x0=18.5, x1=22.5, fillcolor=C["quiet"], opacity=1, line_width=0, layer="below",
                 row="all", col="all",
             )  # fmt: skip
             fig.update_yaxes(tickformat=".1%", title=None)
@@ -363,7 +359,7 @@ with tabs[3]:
                 title="M05 by first failure category",
             )
             fig.update_traces(
-                hovertemplate="%{x}: %{y:.1%}", marker_line_width=2, marker_line_color="white"
+                hovertemplate="%{x}: %{y:.1%}", marker_line_width=2, marker_line_color=C["bg"]
             )
             fig.update_yaxes(tickformat=".0%", title=None)
             fig.update_xaxes(title=None)
@@ -383,7 +379,7 @@ with tabs[3]:
             fig.update_traces(
                 hovertemplate="attempt %{x}: %{y:.1%}",
                 marker_line_width=2,
-                marker_line_color="white",
+                marker_line_color=C["bg"],
             )
             fig.update_yaxes(tickformat=".0%", title=None)
             fig.update_xaxes(title=None, dtick=1, tickprefix="attempt ")

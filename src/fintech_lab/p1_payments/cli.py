@@ -170,8 +170,8 @@ def _dashboard(a: argparse.Namespace) -> int:
         rc = _build(argparse.Namespace(data=Path(a.data), db=Path(a.db), skip_checks=False))
         if rc:
             return rc
-    tokens = json.loads((REPO_ROOT / "shared" / "design_tokens" / "tokens.json").read_text())
-    c = tokens["color"]
+    from fintech_lab.shared.brand import streamlit_theme_args
+
     cmd = [
         sys.executable,
         "-m",
@@ -184,16 +184,7 @@ def _dashboard(a: argparse.Namespace) -> int:
         "true",
         "--browser.gatherUsageStats",
         "false",
-        "--theme.base",
-        "light",
-        "--theme.primaryColor",
-        c["primary"],
-        "--theme.backgroundColor",
-        c["bg"],
-        "--theme.secondaryBackgroundColor",
-        c["surface"],
-        "--theme.textColor",
-        c["text"],
+        *streamlit_theme_args(),
     ]
     env = {
         **os.environ,

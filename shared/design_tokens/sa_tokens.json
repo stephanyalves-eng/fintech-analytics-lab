@@ -1,0 +1,65 @@
+{
+  "_source": "SA Design System 2.0 · Portfolio (PDF, 2026-11-14, status: proposal awaiting visual review). Values transcribed from sections 1.2-1.5.",
+  "_note": "chart.categorical order and chart.series roles are a project mapping derived from the palette (the PDF lists Blue and Plum as chart categories and Sage for charts, but defines no order).",
+  "color": {
+    "deep-forest": "#06402B",
+    "muted-sage": "#8FAF9E",
+    "warm-ivory": "#F6F3E8",
+    "mineral-bronze": "#C97A3A",
+    "ivory-2": "#FBF9F4",
+    "stone": "#E7E2D9",
+    "graphite": "#2B2F2E",
+    "mist": "#A6B0A9",
+    "text-muted": "#4F615A",
+    "bronze-text": "#8A4A1C",
+    "border-strong": "#6F857A",
+    "dark-muted": "#C5D3CB",
+    "success": "#235F46",
+    "warning": "#795300",
+    "error": "#9B3434",
+    "info": "#255A80",
+    "blue": "#376C8C",
+    "plum": "#705477"
+  },
+  "role": {
+    "light": {
+      "canvas": "ivory-2", "surface": "warm-ivory", "text": "graphite", "muted": "text-muted",
+      "border": "border-strong", "action": "deep-forest", "on-action": "ivory-2", "focus": "deep-forest",
+      "accent": "bronze-text", "success": "success", "warning": "warning", "error": "error", "info": "info"
+    },
+    "dark": {
+      "canvas": "deep-forest", "surface": "graphite", "text": "ivory-2", "muted": "dark-muted",
+      "border": "muted-sage", "action": "warm-ivory", "on-action": "deep-forest", "focus": "warm-ivory",
+      "accent": "muted-sage", "success": "muted-sage", "warning": "warm-ivory", "error": "ivory-2", "info": "dark-muted"
+    }
+  },
+  "chart": {
+    "categorical": ["deep-forest", "blue", "bronze-text", "plum", "muted-sage"],
+    "categorical_extended": ["deep-forest", "blue", "bronze-text", "plum", "muted-sage", "mineral-bronze", "graphite"],
+    "series": { "actual": "graphite", "forecast": "deep-forest", "plan": "border-strong", "comparison": "blue" },
+    "gridline": "stone",
+    "axis": "border-strong",
+    "highlight": "mineral-bronze"
+  },
+  "font": {
+    "display": "Newsreader, Georgia, serif",
+    "body": "IBM Plex Sans, system-ui, sans-serif",
+    "mono": "IBM Plex Mono, ui-monospace, monospace",
+    "google_fonts": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:wght@400;500&display=swap",
+    "google_fonts_single": {
+      "body": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap",
+      "display": "https://fonts.googleapis.com/css2?family=Newsreader:wght@400;500&display=swap",
+      "mono": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap"
+    }
+  },
+  "type": {
+    "display": [72, 40, 1.08], "h1": [56, 36, 1.12], "h2": [40, 28, 1.2], "h3": [24, 22, 1.3],
+    "lead": [20, 18, 1.5], "body": [16, 16, 1.6], "label": [14, 14, 1.4], "caption": [12, 12, 1.5],
+    "eyebrow": "IBM Plex Mono 12px, letter-spacing 0.08em, uppercase, up to five words"
+  },
+  "space": [4, 8, 12, 16, 24, 32, 48, 64, 96, 128],
+  "radius": { "control": 4, "panel": 8, "tag": 999 },
+  "focus": { "width": 2, "offset": 3 },
+  "motion_ms": [120, 180, 240],
+  "min_target_px": 44
+}

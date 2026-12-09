@@ -12,6 +12,10 @@ Estado atual em `PROGRESS.md`; decisões em `docs/decisions.md`. Ler esses dois 
 - Grão e denominador explícitos em todo KPI. Evitar double counting (retries não inflam TPV), leakage e claims causais indevidos.
 - Arquitetura simples e testável. Não declarar sucesso sem rodar os comandos.
 
+## Design system (obrigatório em todo visual)
+- Todo visual (dashboards, gráficos Plotly, one-pagers, screenshots, diagramas, materiais de publicação) segue o **SA Design System 2.0**: regras em `shared/design_tokens/SA_DESIGN_SYSTEM.md`, valores em `shared/design_tokens/sa_tokens.json`.
+- Não inventar cores, fontes ou logos fora dele; sem hex solto no código: ler dos tokens.
+
 ## Economia de créditos
 - Etapas de desenho (P1.1, P2.1, P2.3, P3.1): propor plano e esperar aprovação. Demais etapas: implementar direto contra os critérios de aceite.
 - Respostas curtas; não reimprimir arquivos inteiros; não usar subagentes sem pedido.

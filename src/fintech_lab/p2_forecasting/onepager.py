@@ -3,18 +3,16 @@
 from __future__ import annotations
 
 import html
-import json
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 
+from fintech_lab.shared.brand import FONT_BODY, FONT_DISPLAY, GOOGLE_FONTS_URL, SERIES, C
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
-def _tokens() -> dict[str, Any]:
-    p = REPO_ROOT / "shared" / "design_tokens" / "tokens.json"
-    return json.loads(p.read_text(encoding="utf-8"))
 
 
 def _bars(rows: list[tuple[str, float, str]], width: int = 520) -> str:
@@ -48,7 +46,7 @@ def _table(df: pd.DataFrame, fmt: dict[str, str]) -> str:
 
 
 def build_onepager(o: dict[str, Any], meta: dict[str, Any]) -> str:
-    tk = _tokens()["color"]
+    tk = C
     h = o["headline"].set_index("metric")
     cmp_ = o["budget_cmp"]
     tpv = h.loc["TPV"]
@@ -59,11 +57,11 @@ def build_onepager(o: dict[str, Any], meta: dict[str, Any]) -> str:
                   f'<div class="val">{r.actual / 1e6:.2f}M</div>'
                   f'<div class="sub">vs budget v1 {r.actual_vs_budget_pct:+.1%} · '
                   f'vs forecast {r.actual_vs_forecast_pct:+.1%}</div></div>')
-    bars = [("Actual", float(tpv.actual), tk["primary"] if "primary" in tk else "#2a78d6"),
-            ("Budget v1", float(tpv.budget), "#8a8f98"),
-            ("Forecast (composed)", float(tpv.forecast_composed), "#eb6834")]
+    bars = [("Actual", float(tpv.actual), SERIES["actual"]),
+            ("Budget v1", float(tpv.budget), SERIES["plan"]),
+            ("Forecast (composed)", float(tpv.forecast_composed), SERIES["forecast"])]
     if cmp_ is not None:
-        bars.insert(2, ("Budget v2 (30/09)", float(cmp_.iloc[0].budget_v2), "#5b6573"))
+        bars.insert(2, ("Budget v2 (30/09)", float(cmp_.iloc[0].budget_v2), SERIES["comparison"]))
     br = o["budget_to_actual"]
     br = br[br["kind"].isin(["fee", "cost"])].assign(a=lambda x: x["effect"].abs()).nlargest(
         5, "a")[["step", "effect"]]
@@ -75,16 +73,19 @@ def build_onepager(o: dict[str, Any], meta: dict[str, Any]) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>P2 executive one-pager · T4/2025</title>
 <style>
-body{{font-family:{_tokens()["font"]["family"]};color:{tk["text"]};background:#fff;margin:24px auto;
+@import url('{GOOGLE_FONTS_URL}');
+body{{font-family:{FONT_BODY};color:{tk["text"]};background:{tk["bg"]};margin:24px auto;
 max-width:900px;padding:0 16px;line-height:1.4}}
-h1{{font-size:1.4rem;margin:0}} h2{{font-size:1.05rem;margin:18px 0 6px}}
+h1,h2{{font-family:{FONT_DISPLAY};font-weight:500;color:{tk["primary"]}}}
+h1{{font-size:1.6rem;margin:0}} h2{{font-size:1.15rem;margin:18px 0 6px}}
+.val,td{{font-variant-numeric:tabular-nums}}
 .badge{{display:inline-block;border:1px solid {tk["muted"]};border-radius:999px;padding:1px 10px;
 font-size:.8rem;font-weight:600}}
 .cards{{display:flex;gap:12px;flex-wrap:wrap}} .card{{flex:1 1 200px;background:{tk["surface"]};
 border-radius:8px;padding:10px 14px}} .lbl{{font-size:.85rem;color:{tk["muted"]}}}
 .val{{font-size:1.6rem;font-weight:700}} .sub{{font-size:.8rem}}
 table{{border-collapse:collapse;width:100%;font-size:.85rem}}
-th,td{{border-bottom:1px solid #ddd;padding:3px 6px;text-align:left}}
+th,td{{border-bottom:1px solid {tk["quiet"]};padding:3px 6px;text-align:left}}
 .note{{font-size:.8rem;color:{tk["muted"]}}}
 @media print{{body{{margin:0}}}}
 </style></head><body>

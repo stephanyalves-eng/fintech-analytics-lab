@@ -2,14 +2,14 @@
 
 | Marco | Status | Evidência |
 |---|---|---|
-| M0 setup comum | concluído (sem commit) | ruff ok; pytest 6 passed (py3.12) |
+| M0 setup comum | concluído | ruff ok; pytest 6 passed (py3.12) |
 | M1 P1 dados e SQL | concluído (P1.1–P1.3) | pytest 42 passed; `cli check` 18/18 PASS em 500k tentativas |
 | M2 P1 dashboard | concluído (P1.4–P1.5) | pytest 59 passed; ruff ok; 7 screenshots reais; 2M tentativas: consultas ≤ 62 ms |
 | M3 P2 dados e modelos | concluído (P2.1–P2.3) | pytest 138 passed; ver log P2.3 |
 | M4 P2 dashboard | concluído (P2.5) | pytest 164 passed; audit 17/17; 11 screenshots reais; axe 0 violações |
 | M5 P3 protocolo e simulação | concluído (P3.1–P3.2) | ver log P3.2 |
 | M6 P3 análise e dashboard | concluído (P3.3–P3.5) | ver log P3.3–P3.5 |
-| M7 auditoria/publicação | pendente | |
+| M7 auditoria/publicação | auditoria e CI concluídos; publicação de conteúdo pendente | ver log 2026-11-22 e 2026-12-08 |
 
 ## Próximo passo
 pendências abertas da auditoria M7 (teclado humano e leitor de tela, L8 mantido) e publicação de posts/kits (não criados) independente do P3 (M7). Pendências do P1: publicar o repo para o CI rodar (M4) e os Low L1–L6 da auditoria.
@@ -44,3 +44,5 @@ pendências abertas da auditoria M7 (teclado humano e leitor de tela, L8 mantido
 - 2026-11-22 Publicação e CI: repositório público `stephanyalves-eng/fintech-analytics-lab` (branch main). CI no ubuntu passou duas vezes: 1ª execução (ruff, pytest 172, P1 generate/check/build, 3 min 40 s) e, depois de acrescentar pipeline + auditoria do P2 e verify/generate/analyze do P3 e subir as actions para checkout@v7/setup-python@v7 (sem o aviso de Node 20), a execução 44977708812 (5 min 1 s). Os orçamentos e campeões congelados no Windows foram verificados no Linux (dados e hashes batem). M4 da auditoria M7 fechado.
 - 2026-11-22 Itens em aberto: L8 quantificado (`cli sensitivity`: 18/18 decisões mantidas; `tpv_CL` frágil); CI ganhou `pip-audit`, teclado `--strict` (3 dashboards) e axe `--strict` (P2, P3); roteiro de acessibilidade manual criado (não executado). Seguem abertos: passagem humana (teclado/leitor de tela) e tema escuro (adiado).
 - 2026-11-22 CI com navegador: `pip-audit`, teclado `--strict` (P1, P2, P3) e axe `--strict` (P2, P3) passam no ubuntu-latest (execução 44979047835); a 1ª tentativa falhou por timeout de partida do Chrome e foi corrigida no helper. Em aberto: passagem humana (`docs/manual_accessibility_checklist.md`), tema escuro (adiado), macOS.
+- 2026-12-08 SA Design System 2.0 aplicado: módulo `shared/brand.py` (tema Streamlit, fontes IBM Plex Sans/Newsreader/Plex Mono, CSS, estilo Plotly) usado pelos 3 dashboards e pelo one-pager do P2; nenhum hex solto no código. ruff ok; pytest 176 passed; screenshots recapturados (P1, P2, P3); axe 0 violações (P2, P3); teclado `--strict` ok nos 3. Logos SVG ainda não fornecidos (nome em texto). Contraste de marcas Sage/Mineral Bronze no P1 < 3:1 (compensado por rótulos e tabelas).
+- 2026-12-08 Refino de UI/UX: cabeçalho de briefing (pergunta + escopo), KPIs em faixa sem caixas, gráficos com título em sans e legenda no topo, chrome do Streamlit oculto, barra lateral Deep Forest com logo C2 mono-reversed e favicon do kit. ruff ok; testes dos dashboards 19 passed; screenshots recapturados; axe 0 violações (P2, P3); teclado `--strict` ok nos 3 (a 1ª rodada falhou por partida a frio do navegador e passou ao repetir).

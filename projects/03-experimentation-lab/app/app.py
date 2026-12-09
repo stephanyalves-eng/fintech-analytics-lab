@@ -9,7 +9,6 @@ simulator's true-effect config.
 
 from __future__ import annotations
 
-import json
 import os
 from pathlib import Path
 
@@ -22,23 +21,26 @@ from fintech_lab.p3_experiments.power import P3_ROOT, REPO_ROOT, load_protocol
 from fintech_lab.p3_experiments.report import run
 
 DATA_ROOT = Path(os.environ.get("P3_DATA_ROOT", REPO_ROOT / "data" / "p3"))
-TOKENS = json.loads((REPO_ROOT / "shared" / "design_tokens" / "tokens.json").read_text())
-C = TOKENS["color"]
-ARM_COLOR = {"A": "#2a78d6", "B": "#eb6834"}  # fixed per arm, never by rank
+from fintech_lab.shared.brand import (  # noqa: E402
+    CATEGORICAL,
+    FAVICON,
+    C,
+    app_css,
+    brand_sidebar,
+    page_header,
+    style_figure,
+)
+
+ARM_COLOR = {"A": CATEGORICAL[1], "B": CATEGORICAL[0]}  # SA tokens; fixed per arm, never by rank
 SCENARIOS = ["null", "positive", "negative", "srm", "missing"]
 DECISION_COLOR = {"LAUNCH": C["positive"], "DO NOT LAUNCH": C["negative"],
                   "INCONCLUSIVE": C["warning"], "INVALID": C["muted"]}  # fmt: skip
 
-st.set_page_config(page_title="P3 · Experimentation Lab", page_icon="🧪", layout="wide")
+st.set_page_config(page_title="P3 · Experimentation Lab", page_icon=FAVICON, layout="wide")
+brand_sidebar(st)
 st.markdown(
     f"""<style>
-    html, body, [class*="css"] {{ font-family: {TOKENS["font"]["family"]}; }}
-    .synthetic-badge {{ display:inline-block; padding:2px 10px; border-radius:999px;
-        background:{C["surface"]}; color:{C["text"]}; border:1px solid {C["muted"]};
-        font-size:0.8rem; font-weight:600; }}
-    [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p {{
-        color:{C["muted"]} !important; opacity:1 !important; }}
-    div[data-testid="stMetric"] {{ background:{C["surface"]}; border-radius:8px; padding:10px 14px; }}
+    {app_css()}
     </style>""",
     unsafe_allow_html=True,
 )
@@ -59,15 +61,16 @@ def pp(v: float) -> str:
 
 
 def style(fig: go.Figure, height: int = 320) -> go.Figure:
-    fig.update_layout(template="plotly_white", height=height, margin=dict(l=10, r=10, t=48, b=10),
-                      font=dict(family=TOKENS["font"]["family"], color=C["text"], size=13))  # fmt: skip
+    style_figure(fig, height=height)
     return fig
 
 
-st.markdown("# P3 · A/B Testing Lab")
-st.markdown('<span class="synthetic-badge">SYNTHETIC DATA</span>', unsafe_allow_html=True)
-st.caption("Experiment P3-EXP-001 · risk-based 3DS (B) vs mandatory 3DS (A). Synthetic scenarios, "
-           "hypothetical economics; nothing here is a real result.")
+st.markdown(page_header(
+    "A/B Testing Lab",
+    "Does risk-based 3DS raise checkout conversion without raising chargebacks, failures or "
+    "latency?",
+    ["Experiment P3-EXP-001", "A: mandatory 3DS", "B: risk-based 3DS",
+     "Synthetic scenarios, hypothetical economics"]), unsafe_allow_html=True)
 
 with st.sidebar:
     scenario = st.radio("Scenario (selects the dataset only)", SCENARIOS, index=1)
