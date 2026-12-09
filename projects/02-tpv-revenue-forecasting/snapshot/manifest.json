@@ -1,0 +1,97 @@
+{
+  "version": "p2.2-0.1",
+  "data_origin": "derived",
+  "notice": "Derived from synthetic P1 payments + synthetic refunds/chargebacks. Not real.",
+  "assumptions_version": "v1",
+  "assumptions_hash": "e683134f251744ab9b0c7180010bb66664c8e49ed0605e8aaf49d0eddcc5fe16",
+  "window": {
+    "start": "2025-01-01",
+    "end": "2025-12-31"
+  },
+  "as_of": "2025-09-30",
+  "splits": {
+    "train": [
+      "2025-01-01",
+      "2025-07-31"
+    ],
+    "validation": [
+      "2025-08-01",
+      "2025-09-30"
+    ],
+    "test": [
+      "2025-10-01",
+      "2025-12-31"
+    ]
+  },
+  "p1": {
+    "seed": 20261121,
+    "manifest_sha256": "3d30025387cf0c71fd4f0124e522d2f1024453ecfa0fce9f4f75b4e58ddfe588"
+  },
+  "adjustments": {
+    "seed": 20262201,
+    "by_type": [
+      [
+        "chargeback",
+        522
+      ],
+      [
+        "refund",
+        5112
+      ]
+    ],
+    "events_after_window_end_dropped_from_mart": 261
+  },
+  "tables": {
+    "fct_daily_merchant": {
+      "rows": 88199,
+      "content_hash": "9473f7094918e8fa72e740dfb8fb906a9640f3b0ac9819a0568950363be6d5da",
+      "data_origin": "derived"
+    },
+    "fct_daily_segment": {
+      "rows": 7665,
+      "content_hash": "7a6dbe6b8aba9bd5cc8972b1a8952afdcd32298498dca57bd37b3f40737d8b02",
+      "data_origin": "derived"
+    },
+    "fct_daily_total": {
+      "rows": 365,
+      "content_hash": "45dd3bfdf8be14148f5128e8260a0319ca5d35c34c5ca647460bcb91189abe7c",
+      "data_origin": "derived"
+    },
+    "fct_monthly": {
+      "rows": 36,
+      "content_hash": "ffec0a028561afb0b47274bdf0c6c48dabb6551f5c3ded49ea804e865641c060",
+      "data_origin": "derived"
+    },
+    "dim_calendar": {
+      "rows": 365,
+      "content_hash": "7cf89a831189d35995e900df080cbe3e5d91066bac9fe1de3ab09c2de9f6c05e",
+      "data_origin": "derived"
+    },
+    "syn_adjustment": {
+      "rows": 5634,
+      "content_hash": "9e0dc9dac79d7c800488e9880dea8b3c22278df770cc71c367290cfa5ad83bb7",
+      "data_origin": "synthetic"
+    }
+  },
+  "checks": {
+    "r01_daily_monthly_total": 0,
+    "r02_merchant_segment_total": 0,
+    "r03_tpv_equals_p1_m07": 0,
+    "r04_payments_unique_and_counted": 0,
+    "r05_fee_vs_raw_settlement": 0,
+    "r06_proc_cost_equals_p1_m08": 0,
+    "r07_keys_and_spine": 0,
+    "r08_adjustments_valid": 0,
+    "r09_margin_identity": 0
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "pyarrow": "26.0.1",
+    "duckdb": "2.0.1",
+    "pyyaml": "6.0.4",
+    "scipy": "1.18.1"
+  }
+}

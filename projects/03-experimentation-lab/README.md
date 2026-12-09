@@ -1,5 +1,7 @@
 # P3 · Fintech Experimentation & A/B Testing Lab
 
+**App publicado:** https://sa-ab-testing-lab.streamlit.app/
+
 Pergunta: **3DS baseado em risco (B) aumenta a conversão sem piorar fraude, falhas, latência, custo ou abandono, comparado ao 3DS obrigatório (A)?** Todos os dados são sintéticos e a economia é hipotética.
 
 ```powershell

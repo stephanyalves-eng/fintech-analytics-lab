@@ -2,17 +2,19 @@
 
 Portfolio of three fintech analytics projects built on **synthetic, explicitly labeled data**, local-first and reproducible.
 
-| # | Project | Focus | Status |
-|---|---|---|---|
-| 01 | [Payment Intelligence & Transaction Optimization](projects/01-payment-intelligence/README.md) | Authorization rate, declines, retries, routing scenarios, advanced SQL | Done; independent audits (P1, M7); CI green on GitHub Actions |
-| 02 | [TPV, Revenue & Margin Forecasting](projects/02-tpv-revenue-forecasting/README.md) | Daily mart, baselines vs ETS/SARIMA, rolling-origin backtest, budgets, scenarios, variance bridge, cockpit | Done; independent audits (P2, M7); CI green on GitHub Actions |
-| 03 | [Experimentation & A/B Testing Lab](projects/03-experimentation-lab/README.md) | Preregistered protocol, SRM, power, guardrails, launch decision | Done; independent audits (P3, M7); CI green on GitHub Actions |
+| # | Project | Focus | Live app | Status |
+|---|---|---|---|---|
+| 01 | [Payment Intelligence & Transaction Optimization](projects/01-payment-intelligence/README.md) | Authorization rate, declines, retries, routing scenarios, advanced SQL | [Open](https://sa-payment-intelligence.streamlit.app/) | Done; independent audits (P1, M7); CI green on GitHub Actions |
+| 02 | [TPV, Revenue & Margin Forecasting](projects/02-tpv-revenue-forecasting/README.md) | Daily mart, baselines vs ETS/SARIMA, rolling-origin backtest, budgets, scenarios, variance bridge, cockpit | [Open](https://sa-tpv-forecasting.streamlit.app/) | Done; independent audits (P2, M7); CI green on GitHub Actions |
+| 03 | [Experimentation & A/B Testing Lab](projects/03-experimentation-lab/README.md) | Preregistered protocol, SRM, power, guardrails, launch decision | [Open](https://sa-ab-testing-lab.streamlit.app/) | Done; independent audits (P3, M7); CI green on GitHub Actions |
 
 > No result is reported unless executed, tested code produced it. All data is synthetic: nothing here is real
 > payment data or real-world performance. Revenue and margin figures are estimates `[TO VERIFY]`.
 > CI (ubuntu, Python 3.12, pinned lock): ruff, `pytest -q`, P1 generate/check/build, P2 pipeline + independent audit with the
 > committed frozen budgets and champions, P3 verify/generate/analyze, `pip-audit` on the lock, keyboard smoke and axe-core against the running dashboards. Last verified run: [44979047835](https://github.com/stephanyalves-eng/fintech-analytics-lab/actions/runs/44979047835).
 > The latest cross-project review is [`docs/audit_m7_final.md`](docs/audit_m7_final.md); current state in [`PROGRESS.md`](PROGRESS.md).
+
+The live apps run on Streamlit Community Cloud (free tier): they sleep when idle and take a moment to wake. Deploy notes: [docs/deploy.md](docs/deploy.md).
 
 ## Setup (Windows)
 

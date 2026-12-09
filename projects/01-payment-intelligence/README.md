@@ -1,5 +1,7 @@
 # 01 · Payment Intelligence & Transaction Optimization
 
+**Live app:** https://sa-payment-intelligence.streamlit.app/
+
 > **Synthetic data only.** The PSP, merchants, acquirers, FX rates and fees are fictitious and generated with a fixed seed. Patterns in the data were planted by the generator, so the project demonstrates method, not market facts. Take rate and revenue rely on a synthetic MDR and are marked **[TO VERIFY]**.
 
 **Executive question:** where do payment attempts fail, why, and which changes could raise approval without hurting cost, risk and experience?

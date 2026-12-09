@@ -12,3 +12,6 @@ data/*
 *.duckdb.wal
 .claude/settings.local.json
 .ipynb_checkpoints/
+
+# P2 dashboard snapshot (derived, synthetic): read by hosted runs, checked in CI
+!projects/02-tpv-revenue-forecasting/snapshot/**/*.parquet

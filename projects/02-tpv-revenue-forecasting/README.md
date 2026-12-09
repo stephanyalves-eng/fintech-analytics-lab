@@ -1,5 +1,7 @@
 # P2 — TPV, Revenue & Margin Forecasting (synthetic)
 
+**Live app:** https://sa-tpv-forecasting.streamlit.app/ (reads the committed snapshot in `snapshot/`, checked against the pipeline in CI)
+
 Forecasting cockpit and reproducible pipeline for a fintech closing quarter. **All data is synthetic**
 (P1 payments + synthetic refunds, chargebacks, costs and budgets). Revenue and margin are estimates
 `[TO VERIFY]`; nothing here is a real result.

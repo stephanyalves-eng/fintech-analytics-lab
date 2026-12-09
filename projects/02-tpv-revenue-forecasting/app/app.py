@@ -92,17 +92,11 @@ st.markdown(page_header(
      "Built on P1 payments plus synthetic refunds, chargebacks and budgets",
      "Revenue and margin are estimates [TO VERIFY]"]), unsafe_allow_html=True)
 
-@st.cache_resource(show_spinner="First visit: generating data and running the forecast pipeline "
-                   "(a few minutes)...")
-def _bootstrap() -> bool:
-    from fintech_lab.p2_forecasting.cli import ensure_data
-
-    ensure_data()
-    return True
-
-
+# Hosted runs have no data/: read the committed snapshot (CI checks it equals the pipeline output)
 if not artifacts_ready(DATA_ROOT) and "P2_DATA_ROOT" not in os.environ:
-    _bootstrap()
+    from fintech_lab.p2_forecasting.snapshot import SNAPSHOT_DIR
+
+    DATA_ROOT = SNAPSHOT_DIR
 if not artifacts_ready(DATA_ROOT) or not (CONFIG_DIR / "champions_b1.yaml").exists():
     st.error(f"P2 artifacts not found in {DATA_ROOT}. Run "
              "`python -m fintech_lab.p2_forecasting.cli pipeline` (or `cli dashboard`).")
