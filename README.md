@@ -92,3 +92,35 @@ docs/                 blueprint, decision log, audit reports
 
 MIT (code). Synthetic datasets are generated locally and are not real payment data.
 Third-party components (including the vendored axe-core, MPL-2.0) are listed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+For contribution, security and data-governance expectations, see [`CONTRIBUTING.md`](CONTRIBUTING.md),
+[`SECURITY.md`](SECURITY.md) and [`docs/data-governance.md`](docs/data-governance.md).
+
+## Synthetic data and limitations
+
+Fintech Analytics Lab is a reproducible analytics portfolio built on synthetic, explicitly labeled data.
+The projects demonstrate payment analytics, forecasting methods and experiment analysis. They do not
+contain real payment records or real-world merchants, and they do not represent measured business
+results.
+
+Revenue, margin and scenario outcomes are estimates or simulations where that status is stated.
+No result is presented as a real customer outcome, industry benchmark or legal or regulatory conclusion.
+All figures should be interpreted using the definitions, grain and limitations linked in each project.
+
+## Data and privacy
+
+Generated datasets are stored only as described in `data/README.md` and the project manifests.
+The repository is not evidence that the processed data complies with LGPD or another privacy law.
+Purpose, retention, consent or legal basis, storage location and protection measures require confirmation
+from the project owner before definitive compliance statements are made.
+
+## Media rights
+
+Original image, video and audio files created for this project are protected by copyright.
+They may not be reproduced, republished, distributed, adapted or used in any other material,
+product, service or artificial intelligence system without the prior express written authorization
+of the rights holder.
+
+This restriction does not alter the MIT license applicable to the source code. Third-party materials
+remain subject to their respective licenses and terms. Files for which authorship, source or license
+has not been confirmed are marked for review and receive no presumption of ownership.
+See [MEDIA-RIGHTS.md](MEDIA-RIGHTS.md) for the inventory and rights status.

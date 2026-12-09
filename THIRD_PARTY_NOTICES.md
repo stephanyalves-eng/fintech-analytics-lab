@@ -43,3 +43,24 @@ The remaining transitive packages in `requirements-lock.txt` were not individual
 
 All datasets are generated locally by the code in this repository and are synthetic; no third-party data is
 included or redistributed. The public Olist dataset mentioned in the blueprint is **not** used.
+
+## Project media and brand assets
+
+The materials below are original works by Stephany Alves unless a file-specific notice says otherwise:
+
+- dashboard screenshots;
+- GIF recordings;
+- project video and audio narration;
+- thumbnails and publication covers;
+- C2 brand assets and the other items of the SA identity system.
+
+Original image, video and audio files created for this project are protected by copyright and may not be
+reproduced, republished, distributed, adapted or used in other materials, products, services or artificial
+intelligence systems without prior express written authorization.
+
+The cloned voice is Stephany Alves's own voice. Publication terms and service conditions for the voice-generation
+platform remain subject to review and do not replace the owner's express written authorization requirement.
+
+This media policy does not change the MIT license applicable to the source code. Third-party materials remain
+subject to their respective licenses and terms. Unconfirmed source or license files must be marked
+`[TO CONFIRM]` and reviewed without a presumption of ownership.
