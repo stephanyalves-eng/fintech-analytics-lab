@@ -28,7 +28,8 @@ jobs:
       - run: python -m fintech_lab.p2_forecasting.cli pipeline --workers 2
       - run: python -m fintech_lab.p2_forecasting.cli audit
       # The committed snapshot is the Linux build: each run publishes its own as an artifact, so a
-      # refresh is `gh run download -n p2-snapshot-linux` into projects/02-*/snapshot.
+      # refresh is `gh run download -n p2-snapshot-linux` into projects/02-*/snapshot. The check
+      # compares marts by value and model fits by structure (fits differ across runners).
       - run: python -m fintech_lab.p2_forecasting.snapshot --dst p2-snapshot-linux
       - uses: actions/upload-artifact@v4
         with:

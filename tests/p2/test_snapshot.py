@@ -34,27 +34,29 @@ def test_check_ignores_machine_metadata_but_not_data(tmp_path):
     assert check(src, SNAPSHOT_DIR) == ["manifest.json: keys differ: as_of"]
 
 
-def test_model_outputs_are_compared_only_on_the_os_that_built_the_snapshot(tmp_path):
-    import json
-    import platform
+def test_model_outputs_are_compared_by_structure_and_marts_by_value(tmp_path):
     import shutil
 
     import pandas as pd
 
-    src, dst = tmp_path / "out", tmp_path / "snap"
+    src = tmp_path / "out"
     shutil.copytree(SNAPSHOT_DIR, src)
-    shutil.copytree(SNAPSHOT_DIR, dst)
     f = src / "backtest" / "fct_backtest_forecast.parquet"
     df = pd.read_parquet(f)
-    df["yhat"] = df["yhat"] * 1.03  # the size of the Windows vs Linux gap seen in CI
+    df["yhat"] = df["yhat"] * 1.04  # the size of the gap seen between two CI runners
     df.to_parquet(f)
-    man = dst / "manifest.json"
-    m = json.loads(man.read_text("utf-8"))
-    m["environment"] = {"platform": "OtherOS-1.0"}
-    man.write_text(json.dumps(m), encoding="utf-8")
-    assert check(src, dst) == []  # built elsewhere: model outputs skipped, marts still compared
-    m["environment"] = {"platform": platform.platform()}  # as if built on this OS
-    man.write_text(json.dumps(m), encoding="utf-8")
-    bad = check(src, dst)  # this OS built it: the gap is reported
-    assert len(bad) == 1
-    assert bad[0].startswith("backtest/fct_backtest_forecast.parquet: column yhat")
+    assert check(src, SNAPSHOT_DIR) == []  # fitted values are not compared
+
+    df["model"] = df["model"].where(df.index > 0, "other")  # a structural change is
+    df.to_parquet(f)
+    assert check(src, SNAPSHOT_DIR) == [
+        "backtest/fct_backtest_forecast.parquet: column model: values differ"]
+
+    shutil.copyfile(SNAPSHOT_DIR / "backtest" / "fct_backtest_forecast.parquet", f)
+    m = src / "fct_monthly.parquet"
+    mart = pd.read_parquet(m)
+    col = next(c for c in mart.columns if pd.api.types.is_float_dtype(mart[c]))
+    mart[col] = mart[col] * (1 + 1e-4)  # marts are compared value by value
+    mart.to_parquet(m)
+    bad = check(src, SNAPSHOT_DIR)
+    assert len(bad) == 1 and bad[0].startswith(f"fct_monthly.parquet: column {col}")
