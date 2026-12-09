@@ -16,3 +16,19 @@ def test_snapshot_is_complete_and_loads():
 @pytest.mark.skipif(not artifacts_ready(DEFAULT_OUT), reason="run the P2 pipeline first")
 def test_snapshot_matches_pipeline_output():
     assert check() == []
+
+
+def test_check_ignores_machine_metadata_but_not_data(tmp_path):
+    import json
+    import shutil
+
+    src = tmp_path / "out"
+    shutil.copytree(SNAPSHOT_DIR, src)
+    man = src / "manifest.json"
+    m = json.loads(man.read_text("utf-8"))
+    m["environment"] = {"platform": "Linux", "python": "3.12.16"}  # a CI runner
+    man.write_text(json.dumps(m), encoding="utf-8")
+    assert check(src, SNAPSHOT_DIR) == []
+    m["as_of"] = "2025-10-31"
+    man.write_text(json.dumps(m), encoding="utf-8")
+    assert check(src, SNAPSHOT_DIR) == ["manifest.json: keys differ: as_of"]

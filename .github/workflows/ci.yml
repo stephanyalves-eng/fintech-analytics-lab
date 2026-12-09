@@ -51,4 +51,4 @@ jobs:
       - run: python projects/03-experimentation-lab/app/a11y_audit.py --url http://localhost:8502 --strict
       - run: python projects/02-tpv-revenue-forecasting/app/a11y_audit.py --url http://localhost:8503 --strict
       - if: failure()
-        run: tail -n 40 p1.log p2.log p3.log
+        run: tail -n 40 p1.log p2.log p3.log 2>/dev/null || echo "dashboard logs not created (failure happened before the dashboards started)"

@@ -21,6 +21,8 @@ from fintech_lab.p2_forecasting.config import DEFAULT_OUT, P2_ROOT
 from fintech_lab.p2_forecasting.pipeline import ARTIFACTS
 
 SNAPSHOT_DIR = P2_ROOT / "snapshot"
+# describes the machine that built the files (OS, Python and library versions), not the data
+MACHINE_KEYS = ("environment",)
 FILES = tuple(sorted({*ARTIFACTS, "manifest.json", "fct_daily_segment.parquet",
                       "fct_daily_merchant.parquet"}))
 
@@ -41,12 +43,16 @@ def check(src: Path = DEFAULT_OUT, dst: Path = SNAPSHOT_DIR) -> list[str]:
             continue
         try:
             if f.endswith(".json"):
-                assert json.loads(a.read_text("utf-8")) == json.loads(b.read_text("utf-8"))
+                ja, jb = (json.loads(x.read_text("utf-8")) for x in (a, b))
+                diff = sorted(k for k in ja.keys() | jb.keys()
+                              if k not in MACHINE_KEYS and ja.get(k) != jb.get(k))
+                assert not diff, f"keys differ: {', '.join(diff)}"
             else:
                 pd.testing.assert_frame_equal(pd.read_parquet(a), pd.read_parquet(b),
                                               check_exact=False, rtol=1e-6)
         except AssertionError as e:
-            bad.append(f"{f}: {str(e).splitlines()[0][:160]}")
+            msg = (str(e).splitlines() or ["content differs"])[0]
+            bad.append(f"{f}: {msg[:160]}")
     return bad
 
 
